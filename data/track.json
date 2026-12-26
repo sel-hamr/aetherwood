@@ -1,0 +1,21 @@
+{
+  "laps": 2,
+  "corridorRadius": 55,
+  "gateSpacing": 400,
+  "gateRadius": 24,
+  "points": [
+    [-200,130,1500],[250,120,1520],[650,85,1400],[930,45,1120],[1000,38,760],[840,50,430],[980,80,90],
+    [1330,130,-180],[1490,150,-580],[1260,110,-960],[850,70,-1150],[400,35,-1330],[-100,40,-1450],
+    [-600,110,-1310],[-920,220,-960],[-1050,300,-520],[-960,330,-90],[-1130,300,340],[-1340,200,740],
+    [-1180,90,1150],[-740,90,1420]
+  ],
+  "biomes": [
+    { "name": "Drowned Terraces", "fromPoint": 0 },
+    { "name": "Umbrella Forest", "fromPoint": 2 },
+    { "name": "Basalt Cathedral", "fromPoint": 6 },
+    { "name": "Wreck Coast", "fromPoint": 10 },
+    { "name": "Spiral Horn", "fromPoint": 13 },
+    { "name": "Lumen Tree", "fromPoint": 14.5 },
+    { "name": "Gilded Monolith", "fromPoint": 17 }
+  ]
+}
