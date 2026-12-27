@@ -1,17 +1,17 @@
 {
-  "name": "skyrift",
-  "version": "1.0.0",
-  "description": "",
+  "name": "aetherwood",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
   "scripts": {
     "dev": "vite",
+    "check": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "check": "tsc --noEmit"
+    "preview": "vite preview"
   },
-  "keywords": [],
-  "type": "module",
-  "private": true,
   "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
     "n8ao": "^2.1.2",
     "postprocessing": "^6.39.6",
     "three": "^0.187.0"
@@ -25,9 +25,5 @@
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
-  },
-  "allowScripts": {
-    "esbuild@0.28.2": true,
-    "sharp@0.35.6": true
   }
 }

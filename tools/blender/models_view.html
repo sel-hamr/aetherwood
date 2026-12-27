@@ -1,0 +1,134 @@
+<!doctype html>
+<!-- Model inspection page for tools/blender/models_shoot.mjs: loads public/models and draws a grid with the game's own sky, sun, shadows and film look. -->
+<style>body{margin:0;background:#888}canvas{display:block}#stage{position:absolute;left:-9999px}</style>
+<canvas id="sheet"></canvas><canvas id="stage"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { Course } from '/src/shared/course.ts';
+import { Signals } from '/src/shared/signals.ts';
+import { readOptions } from '/src/shared/options.ts';
+import { createRenderer } from '/src/render/index.ts';
+
+const sheet = document.querySelector('#sheet'), canvas = document.querySelector('#stage');
+const game = {
+  scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(40, 1, 0.3, 8000), renderer: new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: true }),
+  course: new Course(), signals: new Signals(), quality: 'high', options: readOptions(), sky: 'day', mode: 'title', clock: 10, dt: 1 / 60,
+  uniforms: { time: { value: 10 }, wind: { value: new THREE.Vector3(3, 0, 1.5) }, sunDirection: { value: new THREE.Vector3(-0.55, 0.38, -0.74).normalize() } },
+};
+const { scene, camera } = game;
+const view = await createRenderer(game);
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const index = await (await fetch('/models/index.json')).json();
+const floor = new THREE.Mesh(new THREE.CircleGeometry(3000, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#5c5a3c', roughness: 1 }));
+floor.receiveShadow = true; scene.add(floor);
+
+const cache = new Map(), shared = new Map();
+function load(name) {
+  if (!cache.has(name)) cache.set(name, loader.loadAsync(`/models/${name}.glb`).then((g) => {
+    const done = new Set();
+    g.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = o.receiveShadow = true;
+      const m = o.material;
+      if (done.has(m)) return; done.add(m);
+      for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
+        const t = m[key];
+        if (t) { if (shared.has(t.name)) t.source = shared.get(t.name); else shared.set(t.name, t.source); t.anisotropy = 4; }
+      }
+      if (m.alphaTest > 0) { m.alphaTest = 0.42; m.alphaToCoverage = true; }
+      // COLOR_0 holds sway, phase and occlusion: only the last one is used here
+      const before = m.onBeforeCompile;
+      m.onBeforeCompile = (s, r) => {
+        before.call(m, s, r);
+        s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '').replace('#include <aomap_fragment>', '#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= vColor.b; reflectedLight.indirectSpecular *= vColor.b;');
+      };
+    });
+    return g;
+  }));
+  return cache.get(name);
+}
+
+/** cells: [{ name, lod, yaw, pitch, far, up, zoom, region, n, gap, x, z }]; far is the eye distance in metres, or 0 to fit the model; n repeats it in a row. */
+window.draw = async (cells, columns) => {
+  const rows = Math.ceil(cells.length / columns), w = Math.floor(innerWidth / columns), h = Math.floor(innerHeight / rows), triangles = [];
+  sheet.width = innerWidth; sheet.height = innerHeight; const ink = sheet.getContext('2d');
+  camera.aspect = w / h; view.resize(w, h);
+  for (const [i, cell] of cells.entries()) {
+    const g = await load(cell.name), size = new THREE.Vector3(...index[cell.name].size), low = new THREE.Vector3(...index[cell.name].low);
+    const region = game.course.regions[cell.region ?? 0], floats = low.y < -size.y * 0.3, at = game.course.frame((region.start + region.end) / 2).position.setY(0);
+    const group = new THREE.Group(), n = cell.n ?? 1;
+    for (let k = 0; k < n; k++) {
+      const mesh = g.scene.getObjectByName(`${cell.name}_lod${cell.lod ?? 0}`).clone();
+      if (n > 1) { mesh.position.set(((k * 7) % n - n / 2) * (cell.gap ?? size.x * 0.4), 0, ((k * 11) % n - n / 2) * (cell.gap ?? size.x * 0.4)); mesh.rotation.y = k * 2.4; }
+      group.add(mesh);
+    }
+    if (floats) at.y = size.y + 12;
+    group.position.copy(at); scene.add(group);
+    const middle = low.clone().addScaledVector(size, 0.5).add(at); if (cell.up !== undefined) middle.y = at.y + low.y + size.y * cell.up;
+    middle.x += cell.x ?? 0; middle.z += cell.z ?? 0;
+    const yaw = THREE.MathUtils.degToRad(cell.yaw ?? 250), pitch = THREE.MathUtils.degToRad(cell.pitch ?? 6);
+    camera.fov = cell.fov ?? 40;
+    const far = cell.far || (size.length() * 0.56) / Math.sin(THREE.MathUtils.degToRad(20)) / (cell.zoom ?? 1);
+    camera.position.copy(middle).add(new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(far));
+    camera.position.y = Math.max(camera.position.y, 0.4);
+    camera.lookAt(middle); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    await game.renderer.compileAsync(scene, camera);
+    for (let k = 0; k < 24; k++) { game.clock += game.dt; game.uniforms.time.value = game.clock; view.draw(game); await new Promise(requestAnimationFrame); }
+    ink.drawImage(canvas, (i % columns) * w, Math.floor(i / columns) * h, w, h);
+    ink.fillStyle = '#fff'; ink.font = '13px sans-serif'; ink.fillText(`${cell.name} lod${cell.lod ?? 0} ${far.toFixed(0)} m`, (i % columns) * w + 6, Math.floor(i / columns) * h + 16);
+    triangles.push(game.renderer.info.render.triangles);
+    scene.remove(group);
+  }
+  return triangles;
+};
+
+/** Space that must stay open for the riders, as half width, low and high y. */
+const PASSAGES = { pillar_arch: [50, 0, 90], pale_tree: [50, 170, 290] };
+function blocked(name, scene, solids) {
+  const [half, low, high] = PASSAGES[name], box = new THREE.Box3(new THREE.Vector3(-half, low, -1000), new THREE.Vector3(half, high, 1000));
+  const t = new THREE.Triangle(), out = [];
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const p = o.geometry.attributes.position, i = o.geometry.index; let hits = 0;
+    for (let k = 0; k < i.count; k += 3) { t.setFromAttributeAndIndices(p, i.getX(k), i.getX(k + 1), i.getX(k + 2)); if (box.intersectsTriangle(t)) hits++; }
+    if (hits) out.push(`${name} ${o.name}: ${hits} triangles in the passage`);
+  });
+  solids.forEach((s, k) => {
+    let near = Infinity;
+    if (s.kind === 'block') near = box.intersectsBox(new THREE.Box3(new THREE.Vector3(...s.at.map((c, a) => c - s.half[a])), new THREE.Vector3(...s.at.map((c, a) => c + s.half[a])))) ? -1 : 1;
+    else for (let u = 0; u <= 1; u += 0.02) near = Math.min(near, box.distanceToPoint(new THREE.Vector3(...(s.a ?? s.at)).lerp(new THREE.Vector3(...(s.b ?? s.at)), u)) - s.r);
+    if (near < 0) out.push(`${name}: solid ${k} reaches ${(-near).toFixed(1)} m into the passage`);
+  });
+  return out;
+}
+
+/** Loads every model and reports what differs from index.json. */
+window.audit = async () => {
+  const problems = [];
+  for (const [name, entry] of Object.entries(index)) {
+    const { scene } = await load(name);
+    const box = new THREE.Box3();
+    for (let l = 0; l < 3; l++) {
+      const node = scene.getObjectByName(`${name}_lod${l}`);
+      if (!node) { problems.push(`${name}: no lod${l}`); continue; }
+      const here = new THREE.Box3().setFromObject(node, true); if (l === 0) box.copy(here);
+      if (node.matrix.elements.some((x, k) => Math.abs(x - (k % 5 ? 0 : 1)) > 1e-6)) problems.push(`${name}_lod${l}: node is not at identity`);
+      const materials = new Set(); let triangles = 0;
+      node.traverse((o) => { if (!o.isMesh) return; triangles += o.geometry.index.count / 3; materials.add(o.material);
+        for (const a of Object.values(o.geometry.attributes)) for (let i = 0; i < a.count; i++) if (!Number.isFinite(a.getX(i) + a.getY(i))) { problems.push(`${name}_lod${l}: bad number`); break; }
+        for (const key of ['map', 'normalMap', 'emissiveMap', 'aoMap']) if (o.material[key] && !o.material[key].image?.width) problems.push(`${name}: ${key} missing`); });
+      if (triangles !== entry.triangles[l]) problems.push(`${name}_lod${l}: ${triangles} triangles, index says ${entry.triangles[l]}`);
+      if (materials.size > 2) problems.push(`${name}_lod${l}: ${materials.size} materials`);
+      const drift = here.min.distanceTo(box.min) + here.max.distanceTo(box.max);
+      if (drift > 0.25 * box.getSize(new THREE.Vector3()).length()) problems.push(`${name}_lod${l}: bounds drift ${drift.toFixed(2)} m`);
+    }
+    if (PASSAGES[name]) problems.push(...blocked(name, scene, entry.solids));
+    const size = box.getSize(new THREE.Vector3());
+    if (size.distanceTo(new THREE.Vector3(...entry.size)) > 0.02 * size.length()) problems.push(`${name}: size ${size.toArray()} against ${entry.size}`);
+  }
+  return { models: Object.keys(index).length, textures: shared.size, problems };
+};
+window.ready = true;
+</script>

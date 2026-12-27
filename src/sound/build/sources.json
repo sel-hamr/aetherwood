@@ -1,0 +1,139 @@
+{
+  "SSE_Library_WEATHER": [
+    "THUN_Rolling thunder rumble",
+    "THUN_Thunder; long distant",
+    "THUN_Thunderclap; strong but dull",
+    "THUN_Thunderclap; strong; distant"
+  ],
+  "SSE_Library_WATER": [
+    "Close up surf"
+  ],
+  "SSE_Library_ROCKS": [
+    "Heavy stone falling"
+  ],
+  "SSE_Library_DIRT_SAND": [
+    "Falling rock"
+  ],
+  "SSE_Library_FIRE": [
+    "Flame thrower",
+    "Flare whoosh"
+  ],
+  "SSE_Library_GEOTHERMAL": [
+    "Volcano and lava flow"
+  ],
+  "SSE_Library_GLASS": [
+    "Small glass breaks"
+  ],
+  "SSE_Library_SWOOSHES": [
+    "Processed swishes"
+  ],
+  "SSE_Library_BIRDS": [
+    "Goose wing flaps"
+  ],
+  "Red_Library_Creaks": [
+    "R04-51",
+    "R28-03",
+    "R29-31",
+    "R27-16"
+  ],
+  "Red_Library_Nature_Wind": [
+    "R22-12",
+    "R22-11"
+  ],
+  "Red_Library_Impacts": [
+    "R28-55",
+    "R28-56"
+  ],
+  "Red_Library_Water_2": [
+    "R25-03"
+  ],
+  "Designers-Choice-Collection-Ambiences": [
+    "AMBBird-Samsung Galaxy Smartphone, MCU_Birds Singing",
+    "AMBBird-Samsung Galaxy Smartphone, MCU_Northern Cardinal",
+    "AMBInsc-Samsung Galaxy Smartphone, CU_Crickets, Evening"
+  ],
+  "Designers-Choice-Collection-Birds": [
+    "Carolina Wren",
+    "Seagulls",
+    "House Finch"
+  ],
+  "Designers-Choice-Collection-Rain": [
+    "CU_Raining"
+  ],
+  "Designers-Choice-Collection-Cloth": [
+    "Swish, Impact"
+  ],
+  "Designers-Choice-Collection-Vegetation": [
+    "Bush, Rustle"
+  ],
+  "Designers-Choice-Collection-Fire": [
+    "Campfire Crackling"
+  ],
+  "Designers-Choice-Collection-Wood": [
+    "Floorboard, Creak",
+    "Board Drop 01",
+    "Board Drop 02",
+    "Board Drop 03",
+    "Board Drop 04"
+  ],
+  "SSE_Library_ELECTRICITY": [
+    "Huge hissing electric sparks",
+    "Loud electrical effect",
+    "electrical lightning explosions"
+  ],
+  "Designers-Choice-Collection-Electricity": [
+    "Sparking, Bursts",
+    "Electrical Arcs, Sparks, Zaps"
+  ],
+  "SSE_Library_ICE": [
+    "ice crash",
+    "large piece of ice"
+  ],
+  "Designers-Choice-Collection-Ice": [
+    "Breaking, X2",
+    "Crackle, Creak"
+  ],
+  "SSE_Library_WIND": [
+    "Blizzard wind cold",
+    "Cold Arctic wind"
+  ],
+  "Designers-Choice-Collection-Wind": [
+    "Heavy, Blowing, Howling"
+  ],
+  "Designers-Choice-Collection-Fireworks": [
+    "Sparkler Sparkling",
+    "Firecracker Sizzling"
+  ],
+  "SSE_Library_TOOLS": [
+    "Dentist drill"
+  ],
+  "Designers-Choice-Collection-Weather": [
+    "Strike, Booming Thunder Roll",
+    "Thunder Crash, Loud"
+  ],
+  "Red_Library_Aircraft_Jets": [
+    "R02-42"
+  ],
+  "Red_Library_Explosions": [
+    "R09-52",
+    "R30-06"
+  ],
+  "VCSL": [
+    "Idiophones/Struck Idiophones/Gong 1/gong_f.wav",
+    "Idiophones/Struck Idiophones/Gong 1/gong_scrape_mf.wav",
+    "Idiophones/Struck Idiophones/Anvil/Anvil_Hit2_v2_rr1_Mid.wav",
+    "Idiophones/Struck Idiophones/Anvil/Anvil_Hit3_v3_rr1_Mid.wav",
+    "Idiophones/Struck Idiophones/Brake Drum/BrakeDrum1_Susp_v3_rr1_Mid.wav",
+    "Idiophones/Struck Idiophones/Mark Trees/Legacy/windchimes_desc1.wav",
+    "Idiophones/Struck Idiophones/Mark Trees/Legacy/windchimes_asc1.wav",
+    "Idiophones/Struck Idiophones/Tubular Bells 1/chimes_D3_ff_rr1.wav",
+    "Idiophones/Struck Idiophones/Tubular Bells 1/chimes_D4_p_rr1.wav",
+    "Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_E3_rr1_Main.wav",
+    "Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_D4_rr1_Main.wav",
+    "Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_A4_rr1_Main.wav",
+    "Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass2_F#4_Slow_1_Main.wav",
+    "Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass4_D5_Slow_2_Main.wav",
+    "Membranophones/Other Membranophones/Ocean Drum/OceanDrum_Sus_2_Mid.wav",
+    "Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_rub12.wav"
+  ]
+}

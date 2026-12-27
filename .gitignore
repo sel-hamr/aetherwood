@@ -1,7 +1,9 @@
 node_modules
 dist
 shots
+source_assets
 *.blend1
-assets_src/textures
-assets_src/human
 .pi-subagents
+__pycache__
+# Reference art from others: for the team only, not for publishing.
+docs/ref
